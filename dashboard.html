@@ -1,0 +1,59 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DKU | 昆山屋顶光伏测算 2025</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7fa;color:#112e45;font:16px/1.65 "Microsoft YaHei",sans-serif}main{max-width:1140px;margin:auto;padding:28px 4%}header{border-top:6px solid #147969;padding:22px 0 5px}small,.note{color:#49667a;font-size:14px}h1{font-size:clamp(25px,4vw,39px);line-height:1.25;margin:8px 0}h2{font-size:22px;margin:26px 0 8px}p{margin:8px 0 15px}section,details{background:white;border:1px solid #dfe7ea;padding:18px 22px;margin:16px 0;border-radius:10px}label{display:inline-block;margin:4px 25px 8px 0}input{vertical-align:middle;accent-color:#007b69}select,button{font:inherit;background:white;border:1px solid #8cafb6;border-radius:5px;padding:5px 9px;color:#0c4a54;cursor:pointer}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:12px 0}.cards div{background:#e9f5f2;padding:12px 15px;border-left:3px solid #147969}b{color:#056858}.cards strong{font-size:25px;display:block}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right;font-size:14px}td,th{padding:7px 9px;border-bottom:1px solid #e4ebef}th{color:#fff;background:#173e56}td:first-child,th:first-child{text-align:left}tr:last-child{background:#e9f5f2;font-weight:bold}summary{cursor:pointer;font-weight:bold}a{color:#00665e}code{display:block;white-space:pre-wrap;overflow-wrap:anywhere;padding:8px 12px;background:#f2f6f8;font-size:15px}.scroll{overflow:auto}.bar{width:130px}.bar i{display:block;height:12px;background:#138775;border-radius:2px}.foot{font-size:13px;color:#49667a}li{margin:7px 0}@media print{body{background:white;font-size:12px}section{break-inside:avoid}main{padding:0}td,th{padding:4px;color:black}button{display:none}}
+</style><main><header><small>ENVIR 203　 /　 DUKE KUNSHAN UNIVERSITY　 /　 2025</small>
+<h1>昆山校园屋顶光伏能发多少电？</h1>
+<p>按 24 个候选屋顶区域估算新增发电量。气象年为 2025 年，校准参考为行政楼 35 kW 系统。没有加入现有系统的发电量。</p></header>
+<section><label>组件面积占比　<input type="range" id="cov" min="50" max="85" value="70" step="1"><b id="pct">70%</b></label>
+<label>校准方法　<select id="method"><option value="LAD_kWh">最小绝对偏差 · 线性规划</option><option value="OLS_kWh">普通最小二乘</option><option value="physical_kWh">物理模型 · 不校准</option></select></label><button id="reset">恢复默认</button>
+<div class="cards" id="cards"></div>
+<p class="note">逐块向下取整。用电占比以 2024 年校园用电 25,370,111 kWh 为分母，未考虑逐时负荷、余电上网或储能。滑块只改变组件数量，行间遮阴损失保持固定。</p>
+<h2>每月发电量和气象条件</h2><div id="monthly" class="scroll"></div>
+<p class="note">气温为全天平均，云量为有日照时段平均。GHI 为水平面总辐照量，POA 为南向 15° 组件面辐照量，单位均为 kWh/m²。颗粒物单位为 µg/m³。每行绿色长度按当年最高月等比例绘制。</p>
+<div id="sky"></div><p class="note">日雨量 ≥ 0.1 mm 优先归入雨天。其余按有日照时段平均云量低于 30%、30% 至不足 80%、至少 80% 分组。分组仅供描述，未再次乘入天气折扣。</p></section>
+<details><summary>各块屋顶的面积、组件数量与年发电量</summary><div class="scroll" id="roofs"></div><p>编号与 Google Earth 导出的蓝色地块顺序一致。没有各楼遮挡、承重与消防退距实测数据，各地块采用相同单位装机发电量。</p></details>
+<section><h2>拟合与检验</h2><p>以报告图 27 的 12 个月发电量作为 2024 年校准样本，合计 33,139 kWh。图中未单列年份，按所在章节数据年份处理。用同年天气模拟 35 kW 系统。令 x 为模拟月发电量，y 为报告月发电量。夜间应为零，截距固定为零。</p>
+<code>最小绝对偏差（LAD）　min Σ uₘ
+约束　−uₘ ≤ yₘ − kxₘ ≤ uₘ，uₘ ≥ 0，k ≥ 0
+最优 k = 以 xₘ 为权重的 yₘ/xₘ 加权中位数 = 0.771609
+最小二乘（OLS）　k = Σ(xₘyₘ) / Σ(xₘ²) = 0.794704</code>
+<p>每次留出一个月，用另外 11 个月拟合，再预测被留出的月份。下表为原 35 kW 系统的误差。WAPE = 总绝对误差 ÷ 总报告发电量。</p>
+<div class="scroll"><table><tr><th>模型</th><th>MAE (kWh/月)</th><th>RMSE (kWh/月)</th><th>WAPE</th><th>70% 方案 GWh</th></tr>
+<tr><td>未校准</td><td>758.1</td><td>904.3</td><td>27.45%</td><td>4.412</td></tr>
+<tr><td>OLS</td><td>463.3</td><td>564.7</td><td>16.78%</td><td>3.506</td></tr>
+<tr><td>LAD</td><td>454.4</td><td>546.9</td><td>16.45%</td><td>3.404</td></tr></table></div>
+<p>两种拟合差距很小。校准系数吸收了旧系统的朝向、遮挡、设备、运维和气象偏差，不能解释为组件转换效率。旧系统的倾角、额定容量口径与具体型号未知，采用与新方案相同的参数作代理。迁移到新楼存在偏差，留一月检验不能替代独立年份验证。</p></section>
+<section><h2>逐小时计算方法</h2>
+<code>N = Σ floor(地块面积 × 覆盖率 ÷ 1.998108 m²)
+P_DC = N × 0.460 kWp
+G_POA = 倾斜面直射 + DHI × (1 + cos β)/2 + 0.20 × GHI × (1 − cos β)/2
+T_mod = T_air + G_POA / (25 + 6.84 × 风速)
+Eₕ = k × P_DC × (G_POA / 1000) × [1 − 0.0029 × (T_mod − 25)] × SR × 0.841708 × 1 h</code>
+<p>G 的单位为 W/m²。按当地小时中点太阳位置，将水平直射量投至南向组件平面，低太阳高度角使用 DNI 修正。Faiman 模型用 10 米风速近似板面风速、组件温度近似电池温度。全天空辐照已反映阴晴变化，不额外按雨天或空气污染重复削减。没有独立估算 PM 对大气透射的因果效应。</p>
+<p>积灰按 HSU 模型估算。每小时累加 0.0036 × cos β × [0.0009 × PM₂.₅ + 0.004 × (PM₁₀ − PM₂.₅)] g/m²。年初设清洁状态，小时雨量达到 1 mm 时清零，阈值为情景假设。SR = 1 − 0.3437 erf(0.17 × 累积质量⁰·⁸⁴⁷³)。2024 年校准用总降水代替雨量。2025 年使用 rain 字段。</p>
+<p>其余效率 0.841708 为逆变器 96% 与遮阴 3%、失配 2%、布线 2%、接头 0.5%、光致衰减 1.5%、铭牌偏差 1%、不可用 3% 逐项相乘。另算积灰，无额外 14% 扣损。按首年评估，未模拟逆变器削峰、故障时段、积雪遮盖和长期衰减。</p>
+<h2>改变一个条件，结果如何变化？</h2><div class="scroll" id="sens"></div>
+<p class="note">此表固定默认 LAD 系数，各行仅改变一个条件，不随滑块变化。60%–80% 是情景范围，不是统计置信区间。温度与积灰影响有交互，各项不能直接相加。</p></section>
+<section><h2>数据来源与口径</h2>
+<p>逐时天气与颗粒物数据来自再分析和大气模型，未在 DKU 屋顶实测。2025 年共 365 天、8,760 小时，无缺行。北京时间，时间戳为小时起点。气温、风速和云量取两端平均，降雨与辐照按小时结束时刻对齐，PM 取整点值。</p>
+<ul><li>项目组在 Google Earth 上测量的屋顶面积 和 DKU Sustainability Report 第 59–61 页，图 27。总面积 20,448.12 m²。以组件长宽估算上限，不保证逐块实际可排布。</li>
+<li><a href="https://open-meteo.com/en/docs/historical-weather-api">Open-Meteo · ERA5</a> 组件输入来自 31.5°N、121.0°E 格点，目标位置 31.418°N、120.894°E。年度 GHI 1,542.0 kWh/m²，年雨量 1,195 mm。</li>
+<li><a href="https://open-meteo.com/en/docs/air-quality-api">Open-Meteo · CAMS Global</a> 提供区域 PM 时序。按昆山市环境状况公报分别缩放细颗粒物和粗颗粒物，使其年均值与 <a href="https://www.ks.gov.cn/kss/jsxm/202505/c77867d460e5433dab297f3d0b42a9d7.shtml">2024 年</a>（29、18）和 <a href="https://www.ks.gov.cn/kss/jsxm/202606/49ee9453e21e4f3ab48c6e7a30daa48b.shtml">2025 年</a>（28、21）一致。2025 年 PM₂.₅ 原始年均为 49.46，调整后 PM₁₀ 年均为 49 µg/m³。逐时变化仍来自模型。数据署名 Open-Meteo、Copernicus Climate Change Service / ECMWF、Copernicus Atmosphere Monitoring Service，数据经过本项目处理。</li>
+<li><a href="https://www.nrel.gov/docs/fy24osti/87524.pdf#page=16">NREL 平屋顶方案</a> 取正南、15°、组件面积占比 70%。对 DKU 只作初筛。<a href="https://www-cdn.trinasolar.com/wwwstorage/sites/7/eu-260224-datasheet-vertex-s-neg9r.28-en-2026-a-web-260224-datasheet-vertex-s-neg9r.28-en-2026-a-web.pdf#page=2">Trina Solar Vertex S+ 460 W</a>，1.762 × 1.134 m，功率温度系数 −0.29%/°C。以额定功率计算，不再乘 23%。</li>
+<li><a href="https://gml.noaa.gov/grad/solcalc/solareqns.PDF">NOAA 太阳位置</a> · <a href="https://pvpmc.sandia.gov/modeling-guide/1-weather-design-inputs/plane-of-array-poa-irradiance/calculating-poa-irradiance/poa-sky-diffuse/isotropic-sky-diffuse-model/">各向同性散射</a> · <a href="https://pvpmc.sandia.gov/modeling-guide/2-dc-module-iv/module-temperature/faiman-module-temperature-model/">Faiman 温度模型</a> · <a href="https://pvlib-python.readthedocs.io/en/v0.16.1/_modules/pvlib/soiling.html">HSU 积灰模型</a> · <a href="https://pvwatts.nrel.gov/">PVWatts 损失参数</a></li></ul></section></main>
+<script>
+const [mo,ro,dy,ca,an]=DATA_HERE;
+const el=x=>document.getElementById(x),fmt=(x,d=1)=>x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+function tbl(id,hd,rows){el(id).innerHTML='<table><tr>'+hd.map(t=>'<th>'+t+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</table>'}
+function update(){
+const rate=Number(el('cov').value),key=el('method').value,ns=ro.map(r=>Math.floor(r.area_m2*rate/100/(1.762*1.134))),n=ns.reduce((a,b)=>a+b,0),f=n/7152,e=an[key]*f;
+el('pct').textContent=rate+'%';
+el('cards').innerHTML=[['组件数量',fmt(n,0)+' 块'],['装机容量',fmt(n*.46/1000,3)+' MWp'],['年发电量',fmt(e/1e6,3)+' GWh'],['相当于 2024 年用电',fmt(e/25370111*100,2)+'%']].map(a=>'<div>'+a[0]+'<strong>'+a[1]+'</strong></div>').join('');
+const max=Math.max(...mo.map(r=>r[key]));
+tbl('monthly',['月份','气温 °C','云量 %','雨量 mm','PM₂.₅','GHI','POA','发电量 MWh','月度对比'],[...mo,an].map((r,i)=>[i<12?(i+1)+' 月':'全年',...[r.Tair_C,r.day_cloud_pct,r.rain_mm,r.PM25_ugm3,r.GHI_kWh_m2,r.POA_kWh_m2,r[key]*f/1000].map(x=>fmt(x)),i<12?'<div class="bar"><i style="width:'+r[key]/max*100+'%"></i></div>':'']));
+tbl('roofs',['编号','面积 m²','块数','装机 kWp','年发电量 MWh'],[...ro.map((r,i)=>[i+1,fmt(r.area_m2,2),ns[i],fmt(ns[i]*.46,2),fmt(e*ns[i]/n/1000,2)]),['合计','20,448.12',n,fmt(n*.46,2),fmt(e/1000,2)]]);
+el('sky').innerHTML='<b>各类天气日均发电量</b>　'+['mostly clear','mixed','overcast','rain'].map((v,i)=>{let a=dy.filter(r=>r.sky===v);return ['晴为主','多云','阴为主','有雨'][i]+' '+a.length+' 天 · '+fmt(a.reduce((s,r)=>s+r[key],0)*f/a.length/1000,2)+' MWh/天'}).join('　 /　 ');
+}
+el('cov').oninput=el('method').onchange=update;el('reset').onclick=()=>{el('cov').value=70;el('method').selectedIndex=0;update()};update();
+tbl('sens',['情景','年发电量 GWh','相对基准 MWh'],ca.map((r,i)=>[['基准','覆盖率 60%','覆盖率 80%','水平安装','倾角 25°','清洗阈值 0.5 mm/h','清洗阈值 3 mm/h','未校正 CAMS','仅去掉细颗粒物沉降','完全清洁','组件恒为 25°C'][i],fmt(r.LAD_fixed_kWh/1e6,3),fmt((r.LAD_fixed_kWh-ca[0].LAD_fixed_kWh)/1000,2)]))
+</script></html>
